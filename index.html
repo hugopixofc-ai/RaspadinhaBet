@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RaspadinhaBetBet</title>
+<style>
+ body { margin:0; background:#0b1220; color:white; font-family:Arial; }
+ header{ background:#111827; padding:20px; text-align:center; }
+ button{ cursor:pointer; }
+ .game-btn{ width:100%; padding:14px; border:0; border-radius:12px; margin-top:12px; background:#1e293b; color:white; font-weight:700; font-size:18px; }
+ .container{ padding:20px; }
+</style>
+</head>
+<body>
+<header>
+ <h1>Bem‑vindo Realize um deposito para poder jogar!</h1>
+ <h2>Saldo: R$ <span id="saldoSpan">0.00</span></h2>
+ 
+ <button onclick="abrirDeposito()" style="padding:10px 14px;border-radius:10px;border:0;background:#06b6d4;color:white;font-weight:700;">Depositar</button>
+ 
+ <div style="margin-top:10px; display:flex; gap:10px; justify-content:center;">
+   <button onclick="abrirPerfil()" style="padding:10px 14px;border-radius:10px;border:0;background:#1e293b;color:white;font-weight:700;">Perfil</button>
+   <button onclick="abrirSaque()" style="padding:10px 14px;border-radius:10px;border:0;background:#1e293b;color:white;font-weight:700;">Saque</button>
+ </div>
+</header>
+
+<div class="container">
+ <button class="game-btn">Raspadinha</button>
+</div>
+
+<!-- ======================= MODAL DEPÓSITO ======================= -->
+<script>
+let state = { balance: 0 };
+function updateUI(){ saldoSpan.textContent = state.balance.toFixed(2); }
+
+function abrirDeposito(){
+  const overlay = document.createElement('div');
+  overlay.style = "position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:9999";
+
+  const box = document.createElement('div');
+  box.style = "background:#fff;border-radius:12px;padding:20px;max-width:380px;width:90%;text-align:center;color:#000";
+
+  box.innerHTML = `
+    <h2>Depositar</h2>
+    <p>Use o QR Code abaixo:</p>
+
+    <iframe 
+      src="https://widget.livepix.gg/embed/5d7c0291-d957-48df-8c69-f8e34f5ba296" 
+      style="width:100%;height:380px;border:0;border-radius:12px">
+    </iframe>
+
+    <button id="fecharDep" style="margin-top:15px;padding:10px 14px;border-radius:10px;border:0;background:#ef4444;color:white;font-weight:700;cursor:pointer;width:100%;">
+      Fechar
+    </button>
+  `;
+
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+
+  document.getElementById("fecharDep").onclick = () => overlay.remove();
+}
+</script>
+
+<!-- ======================= PERFIL ======================= -->
+<div id="perfilModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;z-index:9999;">
+  <div style="background:#0b1220;color:white;padding:22px;border-radius:14px;width:90%;max-width:380px;">
+    <h2>Meu Perfil</h2>
+    <p><b>Usuário:</b> <span id="perfilUser"></span></p>
+    <p><b>ID da Conta:</b> <span id="perfilID"></span></p>
+
+    <h3>Alterar senha</h3>
+    <input id="novaSenha" placeholder="Nova senha" type="password"
+    style="width:100%;padding:10px;border-radius:10px;background:#101a2e;border:0;color:white;margin-top:5px;">
+
+    <button onclick="salvarNovaSenha()" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#06b6d4;border:0;font-weight:700;cursor:pointer;">
+      Salvar nova senha
+    </button>
+
+    <button onclick="fecharPerfil()" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#ef4444;border:0;font-weight:700;cursor:pointer;">
+      Fechar
+    </button>
+  </div>
+</div>
+
+<!-- ======================= SAQUE ======================= -->
+<div id="saqueModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);align-items:center;justify-content:center;z-index:9999;">
+  <div style="background:#0b1220;color:white;padding:22px;border-radius:14px;width:90%;max-width:380px;">
+    <h2>Solicitar Saque</h2>
+
+    <label>Chave Pix</label>
+    <input id="pixKey" type="text" placeholder="Digite sua chave"
+    style="width:100%;padding:10px;border-radius:10px;background:#101a2e;border:0;color:white;margin-top:5px;">
+
+    <label style="margin-top:10px;">Valor do saque</label>
+    <input id="valorSaque" type="number" placeholder="R$"
+    style="width:100%;padding:10px;border-radius:10px;background:#101a2e;border:0;color:white;margin-top:5px;">
+
+    <button onclick="confirmarSaque()" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#06b6d4;border:0;font-weight:700;cursor:pointer;">
+      Solicitar Saque
+    </button>
+
+    <button onclick="fecharSaque()" style="width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#ef4444;border:0;font-weight:700;cursor:pointer;">
+      Fechar
+    </button>
+  </div>
+</div>
+
+<!-- ======================= JS PERFIL + SAQUE ======================= -->
+<script>
+// ======================= PERFIL =======================
+function abrirPerfil(){
+  const user = localStorage.getItem("currentUser") || "Visitante";
+  document.getElementById("perfilUser").textContent = user;
+  document.getElementById("perfilID").textContent = "ID-" + btoa(user).slice(0,6);
+  document.getElementById("perfilModal").style.display = "flex";
+}
+
+function fecharPerfil(){
+  document.getElementById("perfilModal").style.display = "none";
+}
+
+function salvarNovaSenha(){
+  const nova = document.getElementById("novaSenha").value;
+  const user = localStorage.getItem("currentUser");
+
+  if(nova.trim() === ""){
+    alert("Digite uma nova senha!");
+    return;
+  }
+
+  localStorage.setItem("user_"+user, nova);
+  alert("Senha alterada com sucesso!");
+  document.getElementById("novaSenha").value = "";
+}
+
+// ======================= SAQUE =======================
+function abrirSaque(){
+  document.getElementById("saqueModal").style.display = "flex";
+}
+function fecharSaque(){
+  document.getElementById("saqueModal").style.display = "none";
+}
+
+function confirmarSaque(){
+  let valor = Number(valorSaque.value);
+  let chave = pixKey.value;
+
+  if(chave.trim() === ""){
+    alert("Digite sua chave Pix!");
+    return;
+  }
+
+  if(valor <= 0){
+    alert("Valor inválido.");
+    return;
+  }
+
+  if(valor > state.balance){
+    alert("Saldo insuficiente.");
+    return;
+  }
+
+  state.balance -= valor;
+  updateUI();
+
+  alert("Saque solicitado!\nValor: R$ " + valor + "\nChave: " + chave);
+
+  valorSaque.value = "";
+  pixKey.value = "";
+  fecharSaque();
+}
+</script>
+
+</body>
+</html>
